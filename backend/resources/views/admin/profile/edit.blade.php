@@ -132,8 +132,9 @@
          src="{{ \App\Services\PublicMedia::url($user->avatar) }}"
          alt="avatar">
 
-    <button type="button"
-            class="delete-avatar-btn">
+    <button type="submit" form="deleteAvatarForm"
+            class="delete-avatar-btn" aria-label="Eliminar fotografía de perfil"
+            title="Eliminar fotografía de perfil">
 
         <i class='bx bx-trash'></i>
 
@@ -207,6 +208,13 @@
                     </button>
 
                 </form>
+
+                @if($user->avatar)
+                    <form id="deleteAvatarForm" action="{{ route('admin.profile.avatar.destroy') }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+                    </form>
+                @endif
 
             </div>
 
@@ -307,6 +315,30 @@
     const controls = document.getElementById('cropControls');
     const status = document.getElementById('cropStatus');
     const form = input.form;
+    const deleteForm = document.getElementById('deleteAvatarForm');
+    if (deleteForm) {
+        deleteForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (deleteForm.dataset.pending === '1') return;
+            deleteForm.dataset.pending = '1';
+            try {
+                const confirmed = typeof Swal !== 'undefined'
+                    ? (await Swal.fire({
+                        title: '¿Eliminar fotografía de perfil?',
+                        text: 'Se eliminará tu foto actual.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Sí, eliminar',
+                        cancelButtonText: 'Cancelar',
+                        confirmButtonColor: '#b91c1c'
+                    })).isConfirmed
+                    : window.confirm('¿Eliminar fotografía de perfil?');
+                if (confirmed) HTMLFormElement.prototype.submit.call(deleteForm);
+            } finally {
+                deleteForm.dataset.pending = '0';
+            }
+        });
+    }
     let cropper = null, url = null, ready = false, busy = false, prepared = false;
     function reset() {
         if (cropper) cropper.destroy();

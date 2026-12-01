@@ -17,6 +17,29 @@ class ProfileController extends Controller
         return view('admin.profile.edit', compact('user'));
     }
 
+    // Elimina únicamente la fotografía del usuario autenticado.
+    public function destroyAvatar()
+    {
+        $user = Auth::user();
+        $previousAvatar = $user->avatar;
+
+        if ($previousAvatar) {
+            try {
+                \App\Services\PublicMedia::delete($previousAvatar);
+            } catch (\Throwable $exception) {
+                report($exception);
+                return redirect()->route('admin.profile.edit')
+                    ->withErrors(['avatar' => 'No se pudo eliminar la fotografía. Intenta nuevamente.']);
+            }
+
+            $user->avatar = null;
+            $user->save();
+        }
+
+        return redirect()->route('admin.profile.edit')
+            ->with('success', 'Fotografía de perfil eliminada correctamente.');
+    }
+
     // Actualiza los datos del usuario
     public function update(Request $request)
     {
