@@ -253,10 +253,14 @@
 
                                 <div class="activity-user">
 
-                                    <div class="activity-user-avatar">
-
-                                        {{ strtoupper(substr($log->user->name ?? 'S', 0, 1)) }}
-
+                                    <div class="activity-user-avatar position-relative overflow-hidden flex-shrink-0" aria-hidden="true">
+                                        {{ mb_strtoupper(mb_substr($log->user->name ?? 'S', 0, 1)) }}
+                                        @if($log->user?->avatar)
+                                            <img src="{{ \App\Services\PublicMedia::url($log->user->avatar) }}"
+                                                 alt="" loading="lazy"
+                                                 style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;"
+                                                 onerror="this.hidden=true">
+                                        @endif
                                     </div>
 
                                     <div>
