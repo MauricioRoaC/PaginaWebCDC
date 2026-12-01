@@ -398,7 +398,7 @@
 
                                             <form action="{{ route('admin.news.destroy', $item) }}"
                                                   method="POST"
-                                                  onsubmit="return confirm('¿Eliminar esta noticia?');">
+                                                  data-confirm="¿Estás seguro de que deseas eliminar esta noticia? Esta operación no se puede deshacer.">
 
                                                 @csrf
                                                 @method('DELETE')

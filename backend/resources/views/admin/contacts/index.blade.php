@@ -333,7 +333,7 @@
                         <form action="{{ route('admin.contacts.destroy', $contact) }}"
                               method="POST"
 
-                              onsubmit="return confirm('¿Eliminar este contacto?')">
+                              data-confirm="¿Estás seguro de que deseas eliminar este contacto? Esta operación no se puede deshacer.">
 
                             @csrf
                             @method('DELETE')
